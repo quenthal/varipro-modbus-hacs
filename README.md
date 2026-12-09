@@ -27,8 +27,12 @@ does not have natively.
   water sensor faults, parameter file, filter cleaning.
 - **Away dead zone** as a number entity.
 - Bus friendly: one connection, at least 200 ms between requests, grouped
-  register reads with staggered intervals, no periodic re-writes. Short
-  gateway drops (common with WiFi gateways) do not make the entities flap.
+  register reads with staggered intervals, no periodic re-writes.
+- Tolerant of a flaky gateway (common with WiFi gateways): the last values are
+  kept for up to two minutes without an answer before the entities become
+  unavailable, and an outage is logged once when it starts and once when it
+  ends. The details of every failed attempt are available at debug level
+  (logger `custom_components.varipro`).
 
 ## Requirements
 

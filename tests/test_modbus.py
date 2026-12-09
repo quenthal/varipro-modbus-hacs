@@ -150,3 +150,81 @@ async def test_gateway_closing_at_once_fails_fast() -> None:
         bus.close()
         server.close()
         await server.wait_closed()
+
+
+def _pymodbus_problems(caplog: pytest.LogCaptureFixture) -> list[str]:
+    return [r.getMessage() for r in caplog.records if r.name.startswith("pymodbus") and r.levelno >= 30]
+
+
+async def test_timeout_sends_the_request_once_and_logs_only_debug(caplog: pytest.LogCaptureFixture) -> None:
+    """No repeated request, and pymodbus' own error line is passed on at debug level."""
+    received = bytearray()
+
+    async def silent(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        while data := await reader.read(256):
+            received.extend(data)
+        writer.close()
+
+    server = await asyncio.start_server(silent, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    bus = VariProModbus("127.0.0.1", port, 1, timeout=0.2, min_gap=0)
+    caplog.set_level("DEBUG", logger="custom_components.varipro.modbus")
+    try:
+        assert await bus.read("holding", 0, 1) is None
+        assert len(received) == 12  # one MBAP frame
+        assert "No response" in bus.last_error
+        assert _pymodbus_problems(caplog) == []
+        assert "pymodbus: No response received" in caplog.text
+    finally:
+        bus.close()
+        server.close()
+        await server.wait_closed()
+
+
+async def test_late_response_is_skipped_quietly(caplog: pytest.LogCaptureFixture) -> None:
+    """An answer arriving after the timeout must not be taken for the next
+    request's answer, and pymodbus' complaint about it stays out of the log."""
+
+    def response(request: bytes, value: int) -> bytes:
+        return request[:4] + bytes([0, 5, request[6], 3, 2, 0, value])
+
+    async def slow(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        first = await reader.readexactly(12)
+        second = await reader.readexactly(12)  # sent after the first one timed out
+        writer.write(response(first, 11))
+        await writer.drain()
+        await asyncio.sleep(0.05)
+        writer.write(response(second, 22))
+        await writer.drain()
+        await reader.read(256)
+        writer.close()
+
+    server = await asyncio.start_server(slow, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    bus = VariProModbus("127.0.0.1", port, 1, timeout=0.3, min_gap=0)
+    caplog.set_level("DEBUG", logger="custom_components.varipro.modbus")
+    try:
+        assert await bus.read("holding", 0, 1) is None
+        assert await bus.read("holding", 0, 1) == [22]
+        assert _pymodbus_problems(caplog) == []
+        assert "pymodbus: " in caplog.text and "transaction_id" in caplog.text
+    finally:
+        bus.close()
+        server.close()
+        await server.wait_closed()
+
+
+async def test_connect_failure_logs_only_debug(caplog: pytest.LogCaptureFixture) -> None:
+    bus = VariProModbus("127.0.0.1", _free_port(), 1, timeout=1)
+    try:
+        assert await bus.read("holding", 0, 1) is None
+        assert _pymodbus_problems(caplog) == []
+    finally:
+        bus.close()
+
+
+def test_other_pymodbus_users_keep_their_log_lines(caplog: pytest.LogCaptureFixture) -> None:
+    from pymodbus.logging import Log
+
+    Log.error("some other client failed")
+    assert _pymodbus_problems(caplog) == ["some other client failed"]

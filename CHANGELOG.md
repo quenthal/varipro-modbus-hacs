@@ -2,6 +2,23 @@
 
 Versions are `YEAR.MONTH.N`, where N is the release number within the month.
 
+## Unreleased
+
+For gateways that drop out or answer slowly (typically a weak WiFi link):
+
+- Changed: the entities become unavailable after two minutes without an answer
+  (before: after three failed polls, 30 to 60 seconds). Until then the last
+  values are kept.
+- Changed: pymodbus' warnings and errors caused by this integration ("No
+  response received", "Failed to connect", transaction id mismatches, with
+  frame dumps) are no longer written for every attempt. An outage is logged
+  once when it starts and once when it ends; the per-attempt details are
+  logged at debug level on `custom_components.varipro.modbus`. Log lines of
+  other pymodbus users, such as the built-in Modbus integration, are unchanged.
+- Changed: a request is sent once and waited for 10 seconds, instead of 5
+  seconds plus one repeat. A slow gateway answered the repeat as well, and
+  that extra answer disturbed the next request.
+
 ## 2026.11.2
 
 - Fixed: the main registers (mode, targets, temperatures, outputs) were read

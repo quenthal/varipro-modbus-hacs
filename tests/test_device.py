@@ -80,12 +80,16 @@ async def test_alarm_bits(env):
     assert dev.alarm("fan1_rpm") is False
 
 
-async def test_unavailable_only_after_repeated_failures(env):
+async def test_unavailable_only_after_a_long_silence(env):
     dev, bus, store, clock = env
     await poll(dev, clock)
     bus.offline = True
-    for _ in range(vd.FAIL_LIMIT - 1):
+    while clock.now - dev.last_answer < vd.UNAVAILABLE_AFTER_S - 20:
+        clock.now += 19
         await poll(dev, clock)  # no exception: short WiFi drops do not flap
+        assert dev.available
+        assert dev.room_temp == 22.3  # last value kept
+    clock.now += 20
     with pytest.raises(vd.VariProConnectionError):
         await poll(dev, clock)
     assert not dev.available

@@ -56,7 +56,10 @@ FANONLY_DEADZONE_RAW = 150  # 15.0 °C, cooling never starts
 DEFAULT_DEADZONE_RAW = 20  # 2.0 °C, if the real value has not been read yet
 DEADZONE_MAX = 15.0
 WRITE_GUARD_S = 15  # a differing read this soon after a write is treated as stale
-FAIL_LIMIT = 3  # consecutive read failures before the device is reported unavailable
+# Seconds without an answer before the device is reported unavailable. Until
+# then the last values are kept: a gateway on WiFi drops out for a moment now
+# and then, and that should neither flap the entities nor fill the log.
+UNAVAILABLE_AFTER_S = 120
 # A group is due this much before its interval has passed: the caller's refresh
 # cycle starts slightly less than a full interval after the previous read
 # (Home Assistant schedules from whole seconds), which would otherwise skip
@@ -162,7 +165,8 @@ class VariProDevice:
 
         self.write_guard: dict[int, tuple[int, float]] = {}
         self.last_poll: dict[str, float] = {}
-        self.failures = 0
+        self.failures = 0  # consecutive failed refreshes
+        self.last_answer: float | None = None
 
         self.groups = [
             RegisterGroup(
@@ -233,7 +237,11 @@ class VariProDevice:
 
     @property
     def available(self) -> bool:
-        return self.mode_raw is not None and self.failures < FAIL_LIMIT
+        return (
+            self.mode_raw is not None
+            and self.last_answer is not None
+            and self.clock() - self.last_answer < UNAVAILABLE_AFTER_S
+        )
 
     @property
     def hvac_mode(self) -> str | None:
@@ -344,8 +352,8 @@ class VariProDevice:
 
     async def async_refresh(self) -> None:
         """Poll the register groups that are due. Raises VariProConnectionError
-        when the device has not answered FAIL_LIMIT times in a row or has
-        never been read."""
+        when the device has not answered for UNAVAILABLE_AFTER_S or has never
+        been read."""
         async with self._lock:
             await self._refresh()
 
@@ -360,7 +368,7 @@ class VariProDevice:
                 _LOGGER.debug("Error reading %s: %s", group.name, self.bus.last_error)
                 break  # do not wait for a timeout on every group
             self.failures = 0
-            self.last_poll[group.name] = self.clock()
+            self.last_answer = self.last_poll[group.name] = self.clock()
             for addr, handler in group.handlers.items():
                 raw = registers[addr - group.start]
                 if group.kind == "holding" and self._guard_blocks(addr, raw):
