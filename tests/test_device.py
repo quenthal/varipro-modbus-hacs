@@ -98,6 +98,15 @@ async def test_unavailable_only_after_a_long_silence(env):
     assert dev.available
 
 
+async def test_acknowledged_write_counts_as_an_answer(env):
+    dev, bus, store, clock = env
+    await poll(dev, clock)
+    clock.now += vd.UNAVAILABLE_AFTER_S - 1
+    await dev.async_set_fan_mode("high")
+    clock.now += 2
+    assert dev.available
+
+
 async def test_never_read_raises(env):
     dev, bus, store, clock = env
     bus.offline = True

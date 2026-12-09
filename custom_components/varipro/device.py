@@ -298,6 +298,7 @@ class VariProDevice:
             _LOGGER.error("Write failed: register %s = %s (%s)", addr, raw, self.bus.last_error)
             return False
         self.write_guard[addr] = (raw, self.clock() + WRITE_GUARD_S)
+        self.last_answer = self.clock()
         return True
 
     async def _write_or_raise(self, addr: int, raw: int) -> None:
