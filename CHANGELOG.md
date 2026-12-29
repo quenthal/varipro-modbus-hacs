@@ -2,7 +2,11 @@
 
 Versions are `YEAR.MONTH.N`, where N is the release number within the month.
 
-## Unreleased
+## 2026.12.1
+
+- Added: *Reconfigure* (Settings → Devices & services → VariPro → ⋮) changes
+  the gateway address, port or Modbus address. Entities, history and the
+  fan-only state are kept.
 
 For gateways that drop out or answer slowly (typically a weak WiFi link):
 

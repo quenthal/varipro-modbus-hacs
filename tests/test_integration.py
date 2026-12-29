@@ -242,3 +242,57 @@ async def test_brand_icon_bundled(hass: HomeAssistant) -> None:
 
     integration = await async_get_integration(hass, DOMAIN)
     assert integration.has_branding
+
+
+# --- Reconfigure ---
+
+NEW_HOST = "new-gateway.example"  # invented
+
+
+async def test_reconfigure_changes_host_and_keeps_entities(
+    hass: HomeAssistant, bus, entity_registry: er.EntityRegistry
+) -> None:
+    entry = await _setup(hass)
+    climate_uid = entity_registry.async_get(CLIMATE).unique_id
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: f" {NEW_HOST} ", CONF_PORT: 502, CONF_SLAVE: 1}
+    )
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_HOST] == NEW_HOST
+    assert entry.unique_id == f"{NEW_HOST}:502:1"
+    assert entry.state is ConfigEntryState.LOADED
+    assert entity_registry.async_get(CLIMATE).unique_id == climate_uid  # same entities and history
+    assert hass.states.get(CLIMATE).state == HVACMode.COOL
+
+
+async def test_reconfigure_cannot_connect_keeps_old_settings(hass: HomeAssistant, bus) -> None:
+    entry = await _setup(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    bus.offline = True
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: NEW_HOST, CONF_PORT: 502, CONF_SLAVE: 1}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "cannot_connect"}
+    assert entry.data[CONF_HOST] == HOST
+
+
+async def test_reconfigure_to_address_of_another_entry_aborts(hass: HomeAssistant, bus) -> None:
+    entry = await _setup(hass)
+    other = MockConfigEntry(
+        domain=DOMAIN, data={**USER_INPUT, CONF_HOST: NEW_HOST}, unique_id=f"{NEW_HOST}:502:1"
+    )
+    other.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: NEW_HOST, CONF_PORT: 502, CONF_SLAVE: 1}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert entry.data[CONF_HOST] == HOST

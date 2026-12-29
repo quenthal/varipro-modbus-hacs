@@ -14,6 +14,20 @@
           "port": "Modbus TCP port of the gateway, usually 502.",
           "slave": "Modbus address of the room controller (controller settings, Modbus menu)."
         }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "description": "New address of the Modbus TCP gateway. Entities and history are kept.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "slave": "Modbus address"
+        },
+        "data_description": {
+          "host": "IP address or host name of the Modbus TCP gateway.",
+          "port": "Modbus TCP port of the gateway, usually 502.",
+          "slave": "Modbus address of the room controller (controller settings, Modbus menu)."
+        }
       }
     },
     "error": {
@@ -21,7 +35,8 @@
       "unknown": "Unexpected error"
     },
     "abort": {
-      "already_configured": "This controller is already configured."
+      "already_configured": "This controller is already configured.",
+      "reconfigure_successful": "The connection settings were updated."
     }
   },
   "options": {
@@ -40,27 +55,61 @@
   },
   "entity": {
     "binary_sensor": {
-      "alarm_condensation": { "name": "Condensation alarm" },
-      "alarm_fan1_rpm": { "name": "Fan 1 speed missing" },
-      "alarm_fan2_rpm": { "name": "Fan 2 speed missing" },
-      "alarm_sensor_water_in": { "name": "Supply water sensor fault" },
-      "alarm_sensor_water_out": { "name": "Return water sensor fault" },
-      "alarm_parameter_file": { "name": "Parameter file alarm" },
-      "alarm_filter": { "name": "Filter cleaning" }
+      "alarm_condensation": {
+        "name": "Condensation alarm"
+      },
+      "alarm_fan1_rpm": {
+        "name": "Fan 1 speed missing"
+      },
+      "alarm_fan2_rpm": {
+        "name": "Fan 2 speed missing"
+      },
+      "alarm_sensor_water_in": {
+        "name": "Supply water sensor fault"
+      },
+      "alarm_sensor_water_out": {
+        "name": "Return water sensor fault"
+      },
+      "alarm_parameter_file": {
+        "name": "Parameter file alarm"
+      },
+      "alarm_filter": {
+        "name": "Filter cleaning"
+      }
     },
     "number": {
-      "away_deadzone": { "name": "Away dead zone" }
+      "away_deadzone": {
+        "name": "Away dead zone"
+      }
     },
     "sensor": {
-      "room_temperature": { "name": "Room temperature" },
-      "setpoint_active": { "name": "Active setpoint" },
-      "target_home": { "name": "Target temperature home" },
-      "target_away": { "name": "Target temperature away" },
-      "water_in": { "name": "Supply water temperature" },
-      "water_out": { "name": "Return water temperature" },
-      "fan_speed": { "name": "Fan speed" },
-      "cooling_output": { "name": "Cooling output" },
-      "heating_output": { "name": "Heating output" },
+      "room_temperature": {
+        "name": "Room temperature"
+      },
+      "setpoint_active": {
+        "name": "Active setpoint"
+      },
+      "target_home": {
+        "name": "Target temperature home"
+      },
+      "target_away": {
+        "name": "Target temperature away"
+      },
+      "water_in": {
+        "name": "Supply water temperature"
+      },
+      "water_out": {
+        "name": "Return water temperature"
+      },
+      "fan_speed": {
+        "name": "Fan speed"
+      },
+      "cooling_output": {
+        "name": "Cooling output"
+      },
+      "heating_output": {
+        "name": "Heating output"
+      },
       "app_state": {
         "name": "Application state",
         "state": {
@@ -85,7 +134,9 @@
           "unknown": "Unknown"
         }
       },
-      "alarm_raw": { "name": "Alarm register" }
+      "alarm_raw": {
+        "name": "Alarm register"
+      }
     }
   },
   "exceptions": {

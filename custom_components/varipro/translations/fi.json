@@ -14,6 +14,20 @@
           "port": "Yhdyskäytävän Modbus TCP -portti, yleensä 502.",
           "slave": "Huonesäätimen Modbus-osoite (säätimen asetukset, Modbus-valikko)."
         }
+      },
+      "reconfigure": {
+        "title": "Muuta yhteyttä",
+        "description": "Modbus TCP -yhdyskäytävän uusi osoite. Entiteetit ja historia säilyvät.",
+        "data": {
+          "host": "Osoite",
+          "port": "Portti",
+          "slave": "Modbus-osoite"
+        },
+        "data_description": {
+          "host": "Modbus TCP -yhdyskäytävän IP-osoite tai nimi.",
+          "port": "Yhdyskäytävän Modbus TCP -portti, yleensä 502.",
+          "slave": "Huonesäätimen Modbus-osoite (säätimen asetukset, Modbus-valikko)."
+        }
       }
     },
     "error": {
@@ -21,7 +35,8 @@
       "unknown": "Odottamaton virhe"
     },
     "abort": {
-      "already_configured": "Tämä säädin on jo lisätty."
+      "already_configured": "Tämä säädin on jo lisätty.",
+      "reconfigure_successful": "Yhteysasetukset päivitettiin."
     }
   },
   "options": {
@@ -40,27 +55,61 @@
   },
   "entity": {
     "binary_sensor": {
-      "alarm_condensation": { "name": "Kondenssihälytys" },
-      "alarm_fan1_rpm": { "name": "Puhallin 1, kierrosluku puuttuu" },
-      "alarm_fan2_rpm": { "name": "Puhallin 2, kierrosluku puuttuu" },
-      "alarm_sensor_water_in": { "name": "Anturivika, tulovesi" },
-      "alarm_sensor_water_out": { "name": "Anturivika, paluuvesi" },
-      "alarm_parameter_file": { "name": "Parametritiedosto" },
-      "alarm_filter": { "name": "Suodattimen puhdistus" }
+      "alarm_condensation": {
+        "name": "Kondenssihälytys"
+      },
+      "alarm_fan1_rpm": {
+        "name": "Puhallin 1, kierrosluku puuttuu"
+      },
+      "alarm_fan2_rpm": {
+        "name": "Puhallin 2, kierrosluku puuttuu"
+      },
+      "alarm_sensor_water_in": {
+        "name": "Anturivika, tulovesi"
+      },
+      "alarm_sensor_water_out": {
+        "name": "Anturivika, paluuvesi"
+      },
+      "alarm_parameter_file": {
+        "name": "Parametritiedosto"
+      },
+      "alarm_filter": {
+        "name": "Suodattimen puhdistus"
+      }
     },
     "number": {
-      "away_deadzone": { "name": "Poissa-tilan kuollut alue" }
+      "away_deadzone": {
+        "name": "Poissa-tilan kuollut alue"
+      }
     },
     "sensor": {
-      "room_temperature": { "name": "Huonelämpötila" },
-      "setpoint_active": { "name": "Aktiivinen asetusarvo" },
-      "target_home": { "name": "Tavoitelämpötila, kotona" },
-      "target_away": { "name": "Tavoitelämpötila, poissa" },
-      "water_in": { "name": "Tuloveden lämpötila" },
-      "water_out": { "name": "Paluuveden lämpötila" },
-      "fan_speed": { "name": "Puhaltimen nopeus" },
-      "cooling_output": { "name": "Jäähdytysteho" },
-      "heating_output": { "name": "Lämmitysteho" },
+      "room_temperature": {
+        "name": "Huonelämpötila"
+      },
+      "setpoint_active": {
+        "name": "Aktiivinen asetusarvo"
+      },
+      "target_home": {
+        "name": "Tavoitelämpötila, kotona"
+      },
+      "target_away": {
+        "name": "Tavoitelämpötila, poissa"
+      },
+      "water_in": {
+        "name": "Tuloveden lämpötila"
+      },
+      "water_out": {
+        "name": "Paluuveden lämpötila"
+      },
+      "fan_speed": {
+        "name": "Puhaltimen nopeus"
+      },
+      "cooling_output": {
+        "name": "Jäähdytysteho"
+      },
+      "heating_output": {
+        "name": "Lämmitysteho"
+      },
       "app_state": {
         "name": "Sovellustila",
         "state": {
@@ -85,7 +134,9 @@
           "unknown": "Tuntematon"
         }
       },
-      "alarm_raw": { "name": "Hälytysrekisteri" }
+      "alarm_raw": {
+        "name": "Hälytysrekisteri"
+      }
     }
   },
   "exceptions": {
