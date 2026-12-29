@@ -1,3 +1,6 @@
 pytest-homeassistant-custom-component
 pymodbus==3.13.1
+# The same versions Home Assistant 2026.10.4 (pinned by the test package) uses;
+# newer habluetooth releases break the test package's fixtures.
+habluetooth==7.1.2
 ruff
